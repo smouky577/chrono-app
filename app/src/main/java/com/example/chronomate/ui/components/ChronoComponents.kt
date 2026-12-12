@@ -4,8 +4,8 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
@@ -14,21 +14,20 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -38,58 +37,38 @@ import com.example.chronomate.R
 import com.example.chronomate.model.ChronoData
 import com.example.chronomate.model.ConnectionState
 import com.example.chronomate.model.Shot
+import com.example.chronomate.ui.theme.Warn
+import com.example.chronomate.ui.theme.WarnLight
 
+/** Top bar shared by all Dr. Baysinger apps: name on the left, language flag and About on the right. */
 @Composable
-fun DrawerBrandHeader(modifier: Modifier = Modifier) {
-    val isLight = MaterialTheme.colorScheme.surface.red > 0.9f
-    val streak = if (isLight) Color(0xFF2E7D32) else Color(0xFF88FF11)
+fun AppTopBar(bulgarian: Boolean, onToggleLanguage: () -> Unit) {
     var about by remember { mutableStateOf(false) }
     if (about) AboutDialog { about = false }
-
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(top = 28.dp, bottom = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
-        ) {
-            Canvas(modifier = Modifier.size(width = 46.dp, height = 28.dp)) {
-                val lengths = floatArrayOf(1f, 0.72f, 0.46f)
-                lengths.forEachIndexed { index, length ->
-                    val y = size.height * (0.22f + index * 0.28f)
-                    drawLine(
-                        color = streak.copy(alpha = 0.95f - index * 0.25f),
-                        start = Offset(0f, y),
-                        end = Offset(size.width * length, y),
-                        strokeWidth = 3.2f,
-                        cap = StrokeCap.Round
-                    )
-                }
-            }
+        Text(
+            text = stringResource(R.string.app_name),
+            color = MaterialTheme.colorScheme.primary,
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            LanguageFlag(bulgarian = bulgarian, onClick = onToggleLanguage)
             Text(
-                text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 10.dp)
-            )
-            LogoImage(
+                text = stringResource(R.string.drawer_credit),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 11.sp,
+                maxLines = 1,
                 modifier = Modifier
-                    .size(64.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clickable { about = true }
+                    .padding(start = 8.dp, top = 14.dp, bottom = 14.dp)
             )
         }
-        Text(
-            text = stringResource(R.string.drawer_credit),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier
-                .padding(top = 8.dp)
-                .clickable { about = true }
-        )
     }
 }
 
@@ -141,67 +120,67 @@ private fun CopyLine(value: String, context: Context, accent: Color) {
 }
 
 @Composable
-fun LogoImage(modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val resourceId = remember(context) { 
-        context.resources.getIdentifier("logo", "drawable", context.packageName) 
+fun connectionColor(state: ConnectionState): Color {
+    val isLight = MaterialTheme.colorScheme.surface.red > 0.9f
+    return when (state) {
+        ConnectionState.CONNECTED -> MaterialTheme.colorScheme.primary
+        ConnectionState.CONNECTING, ConnectionState.LINKED -> if (isLight) WarnLight else Warn
+        ConnectionState.DISCONNECTED, ConnectionState.FAILED -> MaterialTheme.colorScheme.error
     }
-    
-    if (resourceId != 0) {
-        Image(
-            painter = painterResource(id = resourceId),
-            contentDescription = "Logo",
-            modifier = modifier,
-            contentScale = ContentScale.FillBounds
-        )
-    } else {
-        Box(modifier = modifier.background(Color.DarkGray), contentAlignment = Alignment.Center) {
-            Text("CM", fontSize = 24.sp, color = Color(0xFF88FF11), fontWeight = FontWeight.Bold)
+}
+
+/** One full-width row on the main page. */
+@Composable
+fun MenuButton(
+    icon: ImageVector,
+    label: String,
+    iconColor: Color,
+    textColor: Color,
+    borderColor: Color,
+    enabled: Boolean = true,
+    onClick: () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, borderColor),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(icon, contentDescription = null, tint = iconColor, modifier = Modifier.size(24.dp))
+            Spacer(modifier = Modifier.width(16.dp))
+            Text(text = label, color = textColor, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
 
+/** Connect button on the main page; it also shows the state of the link. */
 @Composable
-fun StatusBadge(state: ConnectionState, onClick: () -> Unit = {}) {
-    val isLight = MaterialTheme.colorScheme.surface == Color.White || MaterialTheme.colorScheme.surface.red > 0.9f
-    
-    val green = if (isLight) Color(0xFF1B5E20) else Color(0xFF88FF11)
-    val red = if (isLight) Color(0xFFB71C1C) else Color.Red
-    val yellow = if (isLight) Color(0xFFFBC02D) else Color.Yellow
-    
-    val badgeColor = when (state) {
-        ConnectionState.CONNECTED -> green
-        ConnectionState.CONNECTING, ConnectionState.LINKED -> yellow
-        ConnectionState.DISCONNECTED, ConnectionState.FAILED -> red
-    }
-
-    // Reconnecting only makes sense when we are not already live and no attempt
-    // is currently running.
-    val canReconnect = state != ConnectionState.CONNECTED && state != ConnectionState.CONNECTING
-
-    Surface(
-        color = badgeColor.copy(alpha = 0.15f),
-        shape = CircleShape,
-        modifier = Modifier.clickable(enabled = canReconnect) { onClick() }
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(6.dp)
-                    .background(
-                        color = badgeColor,
-                        shape = CircleShape
-                    )
-            )
-            Spacer(modifier = Modifier.width(6.dp))
+fun ConnectButton(state: ConnectionState, error: String?, onClick: () -> Unit) {
+    val stateColor = connectionColor(state)
+    Column(modifier = Modifier.fillMaxWidth()) {
+        MenuButton(
+            icon = Icons.Default.Wifi,
+            label = stringResource(state.badgeResId),
+            iconColor = stateColor,
+            textColor = stateColor,
+            borderColor = stateColor.copy(alpha = 0.6f),
+            // Reconnecting only makes sense when we are not already live and no
+            // attempt is currently running.
+            enabled = state != ConnectionState.CONNECTED && state != ConnectionState.CONNECTING,
+            onClick = onClick
+        )
+        if (error != null) {
             Text(
-                text = stringResource(state.badgeResId),
-                style = MaterialTheme.typography.labelSmall,
-                color = badgeColor,
-                fontWeight = FontWeight.Black
+                text = error,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(top = 4.dp)
             )
         }
     }
@@ -242,10 +221,12 @@ fun ShotChart(shots: List<Shot>, modifier: Modifier = Modifier) {
     val displayMax = maxVel + padding
     val displayRange = (displayMax - displayMin).coerceAtLeast(0.1f)
     
-    val primaryColor = MaterialTheme.colorScheme.primary
+    val primaryColor = MaterialTheme.colorScheme.onSurface
+    val unitMs = stringResource(R.string.unit_ms)
+    val unitG = stringResource(R.string.unit_g)
+    val shotAxis = stringResource(R.string.chart_shot_axis)
     val onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant
-    val isLight = MaterialTheme.colorScheme.surface == Color.White || MaterialTheme.colorScheme.surface.red > 0.9f
-    val trendColor = if (isLight) Color(0xFF2E7D32) else Color(0xFF88FF11)
+    val trendColor = MaterialTheme.colorScheme.primary
 
     Box(modifier = modifier.padding(start = 40.dp, bottom = 20.dp, top = 10.dp, end = 10.dp)) {
         Canvas(
@@ -263,7 +244,7 @@ fun ShotChart(shots: List<Shot>, modifier: Modifier = Modifier) {
             
             // Draw Axis Labels
             drawContext.canvas.nativeCanvas.drawText(
-                "m/s",
+                unitMs,
                 -35.dp.toPx(),
                 -5.dp.toPx(),
                 android.graphics.Paint().apply {
@@ -293,7 +274,7 @@ fun ShotChart(shots: List<Shot>, modifier: Modifier = Modifier) {
             )
 
             drawContext.canvas.nativeCanvas.drawText(
-                "SHOT #",
+                shotAxis,
                 size.width / 2,
                 size.height + 18.dp.toPx(),
                 android.graphics.Paint().apply {
@@ -303,11 +284,11 @@ fun ShotChart(shots: List<Shot>, modifier: Modifier = Modifier) {
                 }
             )
 
-            // Draw Average Line (Yellow)
+            // Draw Average Line
             val normalizedAvgY = (avgVel - displayMin) / displayRange
             val avgY = size.height - (normalizedAvgY * size.height)
             drawLine(
-                color = Color.Yellow.copy(alpha = 0.6f),
+                color = onSurfaceVariant.copy(alpha = 0.6f),
                 start = Offset(0f, avgY),
                 end = Offset(size.width, avgY),
                 strokeWidth = 1.dp.toPx(),
@@ -367,17 +348,17 @@ fun ShotChart(shots: List<Shot>, modifier: Modifier = Modifier) {
             ) {
                 Column(modifier = Modifier.padding(8.dp)) {
                     Text(
-                        text = "Shot #${idx + 1}",
+                        text = stringResource(R.string.chart_shot, idx + 1),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = "%.1f m/s".format(shot.velocity),
+                        text = "%.1f $unitMs".format(shot.velocity),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "%.2f J (%.2fg)".format(shot.energyJoules, shot.weightGrams),
+                        text = "%.2f J (%.2f $unitG)".format(shot.energyJoules, shot.weightGrams),
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
@@ -388,8 +369,7 @@ fun ShotChart(shots: List<Shot>, modifier: Modifier = Modifier) {
 
 @Composable
 fun ShotRow(shot: Shot, index: Int) {
-    val isLight = MaterialTheme.colorScheme.surface == Color.White || MaterialTheme.colorScheme.surface.red > 0.9f
-    val trendColor = if (isLight) Color(0xFF2E7D32) else Color(0xFF88FF11)
+    val trendColor = MaterialTheme.colorScheme.primary
 
     Surface(
         shape = MaterialTheme.shapes.medium,
@@ -407,7 +387,7 @@ fun ShotRow(shot: Shot, index: Int) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = "%.2fg".format(shot.weightGrams),
+                    text = "%.2f ${stringResource(R.string.unit_g)}".format(shot.weightGrams),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -422,7 +402,7 @@ fun ShotRow(shot: Shot, index: Int) {
             Text(text = "%.2f J".format(shot.energyJoules), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
             Spacer(modifier = Modifier.weight(1f))
             Text(
-                text = "%.1f m/s".format(shot.velocity),
+                text = "%.1f ${stringResource(R.string.unit_ms)}".format(shot.velocity),
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Bold
             )
@@ -432,21 +412,18 @@ fun ShotRow(shot: Shot, index: Int) {
 
 @Composable
 fun HeroSection(data: ChronoData) {
-    val isLight = MaterialTheme.colorScheme.surface == Color.White || MaterialTheme.colorScheme.surface.red > 0.9f
-    val chronoGreen = Color(0xFF88FF11)
-    
+    val isLight = MaterialTheme.colorScheme.surface.red > 0.9f
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isLight) MaterialTheme.colorScheme.primaryContainer else Color.Black
-        )
+        colors = CardDefaults.cardColors(containerColor = if (isLight) MaterialTheme.colorScheme.surface else Color.Black),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            val contentColor = if (isLight) MaterialTheme.colorScheme.onPrimaryContainer else chronoGreen
-            
+            val contentColor = MaterialTheme.colorScheme.primary
+
             Text(
                 text = stringResource(R.string.latest_shot),
                 style = MaterialTheme.typography.labelMedium,
@@ -455,13 +432,13 @@ fun HeroSection(data: ChronoData) {
             )
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
-                    text = data.velocity,
+                    text = "%.2f".format(data.shots.lastOrNull()?.velocity ?: 0f),
                     fontSize = 52.sp,
                     color = contentColor,
                     fontWeight = FontWeight.Black
                 )
                 Text(
-                    text = " m/s",
+                    text = " ${stringResource(R.string.unit_ms)}",
                     fontSize = 16.sp,
                     color = contentColor,
                     modifier = Modifier.padding(bottom = 12.dp),
@@ -476,7 +453,7 @@ fun HeroSection(data: ChronoData) {
             )
             if (data.selectedWeight > 0f) {
                 Text(
-                    text = "%.2f g".format(data.selectedWeight),
+                    text = "%.2f ${stringResource(R.string.unit_g)}".format(data.selectedWeight),
                     fontSize = 16.sp,
                     color = contentColor.copy(alpha = 0.8f),
                     fontWeight = FontWeight.Medium
@@ -490,7 +467,8 @@ fun HeroSection(data: ChronoData) {
 fun StatsGrid(data: ChronoData) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(modifier = Modifier.fillMaxWidth()) {
@@ -505,7 +483,7 @@ fun StatsGrid(data: ChronoData) {
             Row(modifier = Modifier.fillMaxWidth()) {
                 StatItem(stringResource(R.string.stat_es), "%.1f".format(data.extremeSpread), Modifier.weight(1f))
                 StatItem(stringResource(R.string.stat_sd), "%.2f".format(data.standardDeviation), Modifier.weight(1f))
-                StatItem(stringResource(R.string.stat_rof), "${data.fireRate} r/m", Modifier.weight(1f))
+                StatItem(stringResource(R.string.stat_rof), "${data.fireRate.toFloatOrNull()?.let { "%.1f".format(it) } ?: data.fireRate} ${stringResource(R.string.unit_rpm)}", Modifier.weight(1f))
             }
         }
     }

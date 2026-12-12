@@ -1,5 +1,6 @@
 package com.example.chronomate.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -53,6 +54,9 @@ fun HistoryScreen(data: ChronoData, viewModel: ChronoViewModel) {
     var openSessionId by rememberSaveable { mutableStateOf<String?>(null) }
     var showGraphic by rememberSaveable(openSessionId) { mutableStateOf(false) }
     val openSession = data.savedSessions.firstOrNull { it.id == openSessionId }
+
+    // Back closes an open session first, only then the page itself.
+    BackHandler(enabled = openSession != null) { openSessionId = null }
 
     Column(modifier = Modifier.fillMaxSize()) {
         Row(

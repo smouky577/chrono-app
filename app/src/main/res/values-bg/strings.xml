@@ -1,0 +1,83 @@
+<resources>
+    <string name="dashboard">Табло</string>
+    <string name="history">История</string>
+    <string name="export">Експорт</string>
+    <string name="settings">Настройки</string>
+    <string name="velocity_trend">ГРАФИКА НА СКОРОСТТА</string>
+    <string name="no_shots_yet">Още няма записани изстрели</string>
+    <string name="latest_shot">ПОСЛЕДЕН ИЗСТРЕЛ</string>
+
+    <string name="export_session">PDF отчет на сесията</string>
+    <string name="export_desc">Прави PDF отчет на текущата сесия.</string>
+    <string name="report_settings">НАСТРОЙКИ НА ОТЧЕТА</string>
+    <string name="shots_to_include">Брой изстрели в отчета</string>
+    <string name="gun_name_label">Име на оръжието (по желание)</string>
+    <string name="pdf_gun_label">Оръжие: %s</string>
+    <string name="pdf_date_label">Дата: %s</string>
+    <string name="pdf_total_shots">Изстрели в отчета: %d</string>
+    <string name="pdf_velocity_header">Скорост (м/с)</string>
+    <string name="pdf_energy_header">Енергия (J)</string>
+    <string name="includes_desc">Включва: всички изстрели, тегло, скорост, енергия, мин./макс./средно и графика.</string>
+    <string name="generate_pdf">НАПРАВИ PDF ОТЧЕТ</string>
+    <string name="no_shots_session">В тази сесия още няма изстрели.</string>
+
+    <string name="no_history">Няма история</string>
+    <string name="history_new">Нови</string>
+    <string name="history_old">Стари</string>
+    <string name="session_title">Сесия - %s</string>
+    <string name="no_saved_sessions">Няма запазени сесии</string>
+    <string name="session_shot_count">Изстрели: %d</string>
+    <string name="history_back">Назад</string>
+    <string name="view_graphic">Покажи графиката</string>
+    <string name="hide_graphic">Скрий графиката</string>
+
+    <string name="general_settings">Общи настройки</string>
+    <string name="dark_mode">Тъмна тема</string>
+    <string name="dark_mode_desc">Превключва между светла и тъмна тема</string>
+    <string name="keep_screen_on">Екранът да не гасне</string>
+    <string name="keep_screen_on_desc">Телефонът не заспива, докато приложението е отворено</string>
+    <string name="language">Език</string>
+    <string name="weight_name_label">Тегло</string>
+
+    <string name="stat_average">СРЕДНО</string>
+    <string name="stat_max">МАКС.</string>
+    <string name="stat_min">МИН.</string>
+    <string name="stat_es">РАЗЛИКА МАКС.–МИН.</string>
+    <string name="stat_sd">СТАНДАРТНО ОТКЛОНЕНИЕ</string>
+    <string name="stat_rof">ТЕМП НА СТРЕЛБА</string>
+
+    <string name="calibration_title">Калибрация</string>
+    <string name="calibration_desc">Калибрирай хронографа спрямо друг, на който имаш доверие.</string>
+    <string name="comp_mode_label">Режим на корекция</string>
+    <string name="comp_mode_none">Без корекция</string>
+    <string name="comp_mode_median">Средно от двата хронографа</string>
+    <string name="comp_mode_external">По външния хронограф</string>
+    <string name="start_calibration">СТАРТ</string>
+    <string name="stop_calibration">СТОП</string>
+    <string name="clear_calibration">ИЗЧИСТИ</string>
+    <string name="calibration_entries">Записи: %d</string>
+    <string name="chrono_val_header">HT-X (м/с)</string>
+    <string name="control_val_header">Контролен (м/с)</string>
+    <string name="comp_factor_display">Текущ коефициент: %.3f</string>
+
+    <string name="chrono_settings">Хронограф</string>
+    <string name="select_chrono">Избери модел</string>
+    <string name="permissions_required_msg">Нужно е разрешение за местоположение, за да се свърже с Wi-Fi на хронографа.</string>
+
+    <string name="status_disconnected">Няма връзка</string>
+    <string name="status_connecting">Свързване…</string>
+    <string name="status_waiting">Чакам данни…</string>
+    <string name="status_connected">Свързан</string>
+    <string name="status_failed">Неуспешна връзка</string>
+    <string name="badge_live">НА ЖИВО</string>
+    <string name="badge_connecting">СВЪРЗВАНЕ…</string>
+    <string name="badge_waiting">НЯМА ДАННИ - ОПИТАЙ ПАК</string>
+    <string name="badge_offline">ИЗКЛЮЧЕН - СВЪРЖИ</string>
+    <string name="badge_failed">ГРЕШКА - ОПИТАЙ ПАК</string>
+
+    <string name="unit_ms">м/с</string>
+    <string name="unit_g">гр</string>
+    <string name="unit_rpm">изс/мин</string>
+    <string name="chart_shot_axis">ИЗСТРЕЛ №</string>
+    <string name="chart_shot">Изстрел №%d</string>
+</resources>

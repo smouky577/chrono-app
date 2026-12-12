@@ -242,7 +242,7 @@ class ChronoViewModel(context: Context) : ViewModel() {
         applyKeepScreenOn(context, enabled)
     }
 
-    private fun applyKeepScreenOn(context: Context, enabled: Boolean) {
+    fun applyKeepScreenOn(context: Context, enabled: Boolean) {
         if (context is Activity) {
             if (enabled) {
                 context.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -255,18 +255,8 @@ class ChronoViewModel(context: Context) : ViewModel() {
     fun setLanguage(context: Context, langCode: String) {
         savePreference(context, "language", langCode)
         _uiState.update { it.copy(language = langCode) }
-        
-        if (context is Activity) {
-            val intent = context.intent
-            context.finish()
-            context.startActivity(intent)
-        } else {
-            val pm = context.packageManager
-            val intent = pm.getLaunchIntentForPackage(context.packageName)
-            intent?.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-            intent?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            context.startActivity(intent)
-        }
+        // recreate() keeps this ViewModel, so the chrono link and the shots survive the switch.
+        (context as? Activity)?.recreate()
     }
 
     fun setChronoType(context: Context, type: ChronoType) {
@@ -823,15 +813,15 @@ class ChronoViewModel(context: Context) : ViewModel() {
                     val varVal = if (velocities.size > 1) velocities.sumOf { (it - mean).pow(2.0) }.toFloat() / velocities.size else 0f
                     val sd = sqrt(varVal)
 
-                    currentCanvas.drawText("${context.getString(R.string.stat_average)}: %.1f m/s".format(avg), col1, y, bodyPaint)
-                    currentCanvas.drawText("${context.getString(R.string.stat_max)}: %.1f m/s".format(max), col2, y, bodyPaint)
-                    currentCanvas.drawText("${context.getString(R.string.stat_min)}: %.1f m/s".format(min), col3, y, bodyPaint)
+                    currentCanvas.drawText("${context.getString(R.string.stat_average)}: %.1f ${context.getString(R.string.unit_ms)}".format(avg), col1, y, bodyPaint)
+                    currentCanvas.drawText("${context.getString(R.string.stat_max)}: %.1f ${context.getString(R.string.unit_ms)}".format(max), col2, y, bodyPaint)
+                    currentCanvas.drawText("${context.getString(R.string.stat_min)}: %.1f ${context.getString(R.string.unit_ms)}".format(min), col3, y, bodyPaint)
 
                     y += 25f
-                    currentCanvas.drawText("${context.getString(R.string.stat_es)}: %.1f m/s".format(es), col1, y, bodyPaint)
-                    currentCanvas.drawText("${context.getString(R.string.stat_sd)}: %.2f m/s".format(sd), col2, y, bodyPaint)
+                    currentCanvas.drawText("${context.getString(R.string.stat_es)}: %.1f ${context.getString(R.string.unit_ms)}".format(es), col1, y, bodyPaint)
+                    currentCanvas.drawText("${context.getString(R.string.stat_sd)}: %.2f ${context.getString(R.string.unit_ms)}".format(sd), col2, y, bodyPaint)
                     if (shots == null) {
-                        currentCanvas.drawText("${context.getString(R.string.stat_rof)}: ${data.fireRate} r/m", col3, y, bodyPaint)
+                        currentCanvas.drawText("${context.getString(R.string.stat_rof)}: ${data.fireRate} ${context.getString(R.string.unit_rpm)}", col3, y, bodyPaint)
                     }
 
                     // Graph Section
@@ -861,7 +851,7 @@ class ChronoViewModel(context: Context) : ViewModel() {
                     // Draw Chart Axis Labels
                     currentCanvas.drawText("%.1f".format(displayMax), graphLeft - 5f, graphTop + 10f, labelPaint.apply { textAlign = Paint.Align.RIGHT })
                     currentCanvas.drawText("%.1f".format(displayMin), graphLeft - 5f, graphTop + graphHeight, labelPaint)
-                    currentCanvas.drawText("m/s", graphLeft - 5f, graphTop - 5f, labelPaint)
+                    currentCanvas.drawText(context.getString(R.string.unit_ms), graphLeft - 5f, graphTop - 5f, labelPaint)
                     currentCanvas.drawText("SHOT #", graphLeft + graphWidth/2, graphTop + graphHeight + 25f, labelPaint.apply { textAlign = Paint.Align.CENTER })
 
                     // Draw Average Line (Orange)
@@ -896,7 +886,7 @@ class ChronoViewModel(context: Context) : ViewModel() {
                     // Table Header
                     currentCanvas.drawRect(40f, y, 555f, y + 20f, Paint().apply { color = Color.LTGRAY; alpha = 50 })
                     currentCanvas.drawText("#", 50f, y + 15f, headerPaint)
-                    currentCanvas.drawText("${context.getString(R.string.weight_name_label)} (g)", 100f, y + 15f, headerPaint)
+                    currentCanvas.drawText("${context.getString(R.string.weight_name_label)} (${context.getString(R.string.unit_g)})", 100f, y + 15f, headerPaint)
                     currentCanvas.drawText(context.getString(R.string.pdf_velocity_header), 250f, y + 15f, headerPaint)
                     currentCanvas.drawText(context.getString(R.string.pdf_energy_header), 450f, y + 15f, headerPaint)
 
@@ -915,7 +905,7 @@ class ChronoViewModel(context: Context) : ViewModel() {
                             // Redraw table header on new page
                             currentCanvas.drawRect(40f, y, 555f, y + 20f, Paint().apply { color = Color.LTGRAY; alpha = 50 })
                             currentCanvas.drawText("#", 50f, y + 15f, headerPaint)
-                            currentCanvas.drawText("${context.getString(R.string.weight_name_label)} (g)", 100f, y + 15f, headerPaint)
+                            currentCanvas.drawText("${context.getString(R.string.weight_name_label)} (${context.getString(R.string.unit_g)})", 100f, y + 15f, headerPaint)
                             currentCanvas.drawText(context.getString(R.string.pdf_velocity_header), 250f, y + 15f, headerPaint)
                             currentCanvas.drawText(context.getString(R.string.pdf_energy_header), 450f, y + 15f, headerPaint)
                             y += 35f

@@ -30,27 +30,8 @@ import com.example.chronomate.viewmodel.ChronoViewModel
 fun SettingsScreen(data: ChronoData, viewModel: ChronoViewModel) {
     val scrollState = rememberScrollState()
     val context = LocalContext.current
-    var showLanguageDialog by remember { mutableStateOf(false) }
     var calibrationExpanded by remember { mutableStateOf(false) }
     
-    val languages = remember {
-        listOf(
-            Triple("English", "en", "English"),
-            Triple("Deutsch", "de", "Deutsch"),
-            Triple("Polski", "pl", "Polski"),
-            Triple("Italiano", "it", "Italiano"),
-            Triple("Español", "es", "Español"),
-            Triple("Nederlands", "nl", "Nederlands"),
-            Triple("日本語", "ja", "日本語"),
-            Triple("繁體中文", "zh-rTW", "繁體中文"),
-            Triple("简体中文", "zh-rCN", "简体中文"),
-            Triple("Українська", "uk", "Українська"),
-            Triple("Norsk", "no", "Norsk"),
-            Triple("Svenska", "sv", "Svenska"),
-            Triple("Dansk", "da", "Dansk")
-        ).sortedBy { it.first }
-    }
-
     Column(modifier = Modifier.fillMaxSize().padding(16.dp).verticalScroll(scrollState)) {
         Text(stringResource(R.string.general_settings), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(24.dp))
@@ -86,17 +67,6 @@ fun SettingsScreen(data: ChronoData, viewModel: ChronoViewModel) {
         }
 
         Spacer(modifier = Modifier.height(24.dp))
-
-        ListItem(
-            headlineContent = { Text(stringResource(R.string.language)) },
-            supportingContent = { 
-                Text(languages.find { it.second == data.language }?.first ?: "English") 
-            },
-            leadingContent = { Icon(Icons.Default.Language, contentDescription = null) },
-            modifier = Modifier.clickable { showLanguageDialog = true }
-        )
-        
-        Spacer(modifier = Modifier.height(32.dp))
 
         // Chrono Selection
         Text(stringResource(R.string.chrono_settings), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -201,7 +171,8 @@ fun SettingsScreen(data: ChronoData, viewModel: ChronoViewModel) {
                     
                     OutlinedButton(
                         onClick = { viewModel.clearCalibration(context) },
-                        modifier = Modifier.weight(0.6f)
+                        modifier = Modifier.weight(0.6f),
+                        contentPadding = PaddingValues(horizontal = 8.dp)
                     ) {
                         Text(stringResource(R.string.clear_calibration))
                     }
@@ -211,7 +182,7 @@ fun SettingsScreen(data: ChronoData, viewModel: ChronoViewModel) {
                     Spacer(modifier = Modifier.height(16.dp))
                     Row(modifier = Modifier.fillMaxWidth().clickable { calibrationExpanded = !calibrationExpanded }.padding(vertical = 8.dp), 
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("${data.calibrationEntries.size} Entries", style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.calibration_entries, data.calibrationEntries.size), style = MaterialTheme.typography.titleSmall)
                         Icon(if (calibrationExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null)
                     }
 
@@ -237,37 +208,11 @@ fun SettingsScreen(data: ChronoData, viewModel: ChronoViewModel) {
         }
         
         Spacer(modifier = Modifier.height(32.dp))
-        Text("Chrono app v1.0", modifier = Modifier.align(Alignment.CenterHorizontally), style = MaterialTheme.typography.labelSmall)
+        val versionName = remember {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName
+        }
+        Text("Chrono app v$versionName", modifier = Modifier.align(Alignment.CenterHorizontally), style = MaterialTheme.typography.labelSmall)
         Spacer(modifier = Modifier.height(16.dp))
-    }
-
-    if (showLanguageDialog) {
-        AlertDialog(
-            onDismissRequest = { showLanguageDialog = false },
-            title = { Text(stringResource(R.string.language)) },
-            text = {
-                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                    languages.forEach { (name, code, _) ->
-                        LanguageOption(name, code, data.language) {
-                            viewModel.setLanguage(context, code)
-                            showLanguageDialog = false
-                        }
-                    }
-                    
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        text = stringResource(R.string.restart_required_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { showLanguageDialog = false }) {
-                    Text("Close")
-                }
-            }
-        )
     }
 }
 
@@ -316,19 +261,3 @@ fun CalibrationRow(
         }
     }
 }
-
-@Composable
-fun LanguageOption(label: String, code: String, currentCode: String, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() }
-            .padding(vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        RadioButton(selected = code == currentCode, onClick = null)
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(label)
-    }
-}
-

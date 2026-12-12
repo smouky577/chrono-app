@@ -8,14 +8,13 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -26,19 +25,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.chronomate.model.Screen
-import com.example.chronomate.ui.components.DrawerBrandHeader
-import com.example.chronomate.ui.components.StatusBadge
+import com.example.chronomate.ui.components.AppTopBar
+import com.example.chronomate.ui.components.connectionColor
 import com.example.chronomate.ui.screens.DashboardScreen
 import com.example.chronomate.ui.screens.HistoryScreen
+import com.example.chronomate.ui.screens.HomeScreen
 import com.example.chronomate.ui.screens.SettingsScreen
 import com.example.chronomate.ui.screens.ExportScreen
 import com.example.chronomate.ui.theme.ChronoMateTheme
 import com.example.chronomate.viewmodel.ChronoViewModel
-import kotlinx.coroutines.launch
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
@@ -84,6 +84,17 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
+                // A recreated activity (language switch, rotation) gets a new window without the flag.
+                LaunchedEffect(data.keepScreenOn) {
+                    viewModel.applyKeepScreenOn(context, data.keepScreenOn)
+                }
+
+                // Status bar icons must follow the in-app theme, not the system one.
+                SideEffect {
+                    WindowCompat.getInsetsController(window, window.decorView)
+                        .isAppearanceLightStatusBars = !data.isDarkMode
+                }
+
                 LaunchedEffect(Unit) {
                     val requiredPermissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         arrayOf(
@@ -122,87 +133,77 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+private const val HOME_ROUTE = "home"
+
 @Composable
 fun ChronoApp(viewModel: ChronoViewModel) {
     val data by viewModel.uiState.collectAsStateWithLifecycle()
-    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
-    val scope = rememberCoroutineScope()
-    
-    var currentRoute by rememberSaveable { mutableStateOf(Screen.Dashboard.route) }
-    
+    val context = LocalContext.current
+
+    var currentRoute by rememberSaveable { mutableStateOf(HOME_ROUTE) }
+
     val screens = listOf(
         Screen.Dashboard,
         Screen.History,
         Screen.Export,
         Screen.Settings
     )
-    val currentScreen = screens.find { it.route == currentRoute } ?: Screen.Dashboard
-    
-    val context = LocalContext.current
+    // null = the main page
+    val currentScreen = screens.find { it.route == currentRoute }
+    val goHome = { currentRoute = HOME_ROUTE }
 
-    ModalNavigationDrawer(
-        drawerState = drawerState,
-        drawerContent = {
-            ModalDrawerSheet {
-                Column(
-                    modifier = Modifier
-                        .fillMaxHeight()
-                        .verticalScroll(rememberScrollState())
-                ) {
-                    DrawerBrandHeader()
-                    HorizontalDivider()
-                    Spacer(modifier = Modifier.height(8.dp))
-                    
-                    screens.forEach { screen ->
-                        NavigationDrawerItem(
-                            icon = { Icon(screen.icon, contentDescription = null) },
-                            label = { Text(stringResource(screen.titleResId)) },
-                            selected = currentRoute == screen.route,
-                            onClick = {
-                                currentRoute = screen.route
-                                scope.launch { drawerState.close() }
-                            },
-                            modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
-                        )
+    // Back leads to the main page; only from there it leaves the app.
+    BackHandler(enabled = currentScreen != null) { goHome() }
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            Column(modifier = Modifier.statusBarsPadding().padding(horizontal = 16.dp)) {
+                AppTopBar(
+                    bulgarian = data.language == "bg",
+                    onToggleLanguage = {
+                        viewModel.setLanguage(context, if (data.language == "bg") "en" else "bg")
                     }
-                    Spacer(modifier = Modifier.height(16.dp))
+                )
+                if (currentScreen != null) {
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = goHome, modifier = Modifier.offset(x = (-12).dp)) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.history_back)
+                            )
+                        }
+                        Text(
+                            text = stringResource(currentScreen.titleResId),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.weight(1f).offset(x = (-8).dp)
+                        )
+                        // Only a status here; the connect button is on the main page.
+                        if (currentScreen == Screen.Dashboard) {
+                            Text(
+                                text = stringResource(data.connectionState.labelResId),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = connectionColor(data.connectionState)
+                            )
+                        }
+                    }
                 }
             }
         }
-    ) {
-        Scaffold(
-            topBar = {
-                TopAppBar(
-                    title = {
-                        Text(
-                            text = data.connectionError ?: stringResource(data.connectionState.labelResId),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = { scope.launch { drawerState.open() } }) {
-                            Icon(Icons.Default.Menu, contentDescription = "Menu")
-                        }
-                    },
-                    actions = {
-                        StatusBadge(
-                            state = data.connectionState,
-                            onClick = { viewModel.connectToChronoWifi(context) }
-                        )
-                        Spacer(modifier = Modifier.width(16.dp))
-                    }
+    ) { paddingValues ->
+        Box(modifier = Modifier.padding(paddingValues).fillMaxSize()) {
+            when (currentScreen) {
+                null -> HomeScreen(
+                    data = data,
+                    screens = screens,
+                    onConnect = { viewModel.connectToChronoWifi(context) },
+                    onOpen = { currentRoute = it.route }
                 )
-            }
-        ) { paddingValues ->
-            Box(modifier = Modifier.padding(paddingValues).fillMaxSize()) {
-                when (currentScreen) {
-                    Screen.Dashboard -> DashboardScreen(data)
-                    Screen.History -> HistoryScreen(data, viewModel)
-                    Screen.Export -> ExportScreen(data, viewModel)
-                    Screen.Settings -> SettingsScreen(data, viewModel)
-                }
+                Screen.Dashboard -> DashboardScreen(data)
+                Screen.History -> HistoryScreen(data, viewModel)
+                Screen.Export -> ExportScreen(data, viewModel)
+                Screen.Settings -> SettingsScreen(data, viewModel)
             }
         }
     }

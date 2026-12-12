@@ -25,7 +25,7 @@ Android приложение за Wi‑Fi хронографи **HT-X3006 / HT-5
 
 1. Включи Wi‑Fi на HT-X3006 (задръж долния бутон, докато се появи Wi‑Fi).
 2. На телефона се свържи към хотспот **HT-X3000**, парола `88888888`.
-3. Отвори **Chrono app** и натисни значката за връзка, ако още не е на живо.
+3. Отвори **Chrono app** и натисни най-горния бутон (Wi‑Fi) на главната страница, ако още не е на живо.
 
 ## Компилация
 
@@ -56,7 +56,7 @@ Download the APK from **Releases** and install it on the phone. Allow installati
 
 1. Turn on Wi‑Fi on the HT-X3006 (hold the down button until Wi‑Fi is on).
 2. On the phone, join hotspot **HT-X3000**, password `88888888`.
-3. Open **Chrono app** and tap the connection badge if it is not already live.
+3. Open **Chrono app** and tap the top (Wi‑Fi) button on the main page if it is not already live.
 
 ## Build
 

@@ -57,7 +57,7 @@
     <string name="no_history">No history available</string>
     <string name="history_new">New</string>
     <string name="history_old">Old</string>
-    <string name="session_title">Сесия - %s</string>
+    <string name="session_title">Session - %s</string>
     <string name="no_saved_sessions">No saved sessions</string>
     <string name="session_shot_count">%d shots</string>
     <string name="history_back">Back</string>
@@ -154,4 +154,11 @@
     <string name="badge_waiting">NO DATA - TAP TO RETRY</string>
     <string name="badge_offline">OFFLINE - TAP TO CONNECT</string>
     <string name="badge_failed">FAILED - TAP TO RETRY</string>
+
+    <string name="calibration_entries">%d entries</string>
+    <string name="unit_ms">m/s</string>
+    <string name="unit_g">g</string>
+    <string name="unit_rpm">r/m</string>
+    <string name="chart_shot_axis">SHOT #</string>
+    <string name="chart_shot">Shot #%d</string>
 </resources>
