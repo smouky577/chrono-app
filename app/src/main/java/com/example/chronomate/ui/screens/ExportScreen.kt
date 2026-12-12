@@ -1,12 +1,9 @@
 package com.example.chronomate.ui.screens
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FileDownload
-import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -18,6 +15,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.chronomate.R
 import com.example.chronomate.model.ChronoData
+import com.example.chronomate.ui.components.FitPage
 import com.example.chronomate.viewmodel.ChronoViewModel
 
 @Composable
@@ -25,32 +23,18 @@ fun ExportScreen(data: ChronoData, viewModel: ChronoViewModel) {
     var shotCount by remember { mutableStateOf(data.shots.size.coerceAtMost(10).coerceAtLeast(1)) }
     var gunName by remember { mutableStateOf("") }
     val context = LocalContext.current
-    val scrollState = rememberScrollState()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-            .verticalScroll(scrollState),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Icon(
-            imageVector = Icons.Default.PictureAsPdf,
-            contentDescription = null,
-            modifier = Modifier.size(64.dp),
-            tint = MaterialTheme.colorScheme.primary
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(stringResource(R.string.export_session), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+    FitPage(minHeight = 540.dp, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(stringResource(R.string.export_session), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Text(
             stringResource(R.string.export_desc),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 32.dp, vertical = 8.dp)
+            modifier = Modifier.padding(vertical = 4.dp)
         )
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -105,7 +89,7 @@ fun ExportScreen(data: ChronoData, viewModel: ChronoViewModel) {
             }
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
         Button(
             onClick = { viewModel.exportToPdf(context, shotCount, gunName) },
@@ -126,7 +110,5 @@ fun ExportScreen(data: ChronoData, viewModel: ChronoViewModel) {
                 color = MaterialTheme.colorScheme.error
             )
         }
-        
-        Spacer(modifier = Modifier.height(32.dp))
     }
 }

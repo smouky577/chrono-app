@@ -128,11 +128,11 @@
     <string name="calibration_desc">Calibrate your chrono against a trusted source.</string>
     <string name="comp_mode_label">Compensation Mode</string>
     <string name="comp_mode_none">No Compensation</string>
-    <string name="comp_mode_median">Median Compensation (Equal Trust)</string>
+    <string name="comp_mode_median">Median (Equal Trust)</string>
     <string name="comp_mode_external">Trust External Chrono</string>
-    <string name="start_calibration">START CALIBRATION</string>
-    <string name="stop_calibration">STOP CALIBRATION</string>
-    <string name="clear_calibration">CLEAR DATA</string>
+    <string name="start_calibration">START</string>
+    <string name="stop_calibration">STOP</string>
+    <string name="clear_calibration">CLEAR</string>
     <string name="chrono_val_header">HT-X (m/s)</string>
     <string name="control_val_header">Control (m/s)</string>
     <string name="comp_factor_display">Current Factor: %.3f</string>

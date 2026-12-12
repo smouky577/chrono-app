@@ -1,12 +1,12 @@
 package com.example.chronomate.ui.screens
 
-import androidx.compose.animation.*
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -23,101 +23,73 @@ import androidx.compose.ui.unit.dp
 import com.example.chronomate.R
 import com.example.chronomate.model.CalibrationEntry
 import com.example.chronomate.model.ChronoData
+import com.example.chronomate.model.ChronoType
 import com.example.chronomate.model.CompensationMode
+import com.example.chronomate.ui.components.FitPage
 import com.example.chronomate.viewmodel.ChronoViewModel
 
 @Composable
 fun SettingsScreen(data: ChronoData, viewModel: ChronoViewModel) {
-    val scrollState = rememberScrollState()
     val context = LocalContext.current
-    var calibrationExpanded by remember { mutableStateOf(false) }
-    
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp).verticalScroll(scrollState)) {
-        Text(stringResource(R.string.general_settings), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Spacer(modifier = Modifier.height(24.dp))
-        
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.dark_mode), style = MaterialTheme.typography.titleMedium)
-            Text(
-                stringResource(R.string.dark_mode_desc),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Switch(
-                checked = data.isDarkMode,
-                onCheckedChange = { viewModel.toggleDarkMode(context, it) }
-            )
-        }
+    var showEntries by remember { mutableStateOf(false) }
 
-        Spacer(modifier = Modifier.height(20.dp))
-
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.keep_screen_on), style = MaterialTheme.typography.titleMedium)
-            Text(
-                stringResource(R.string.keep_screen_on_desc),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Switch(
-                checked = data.keepScreenOn,
-                onCheckedChange = { viewModel.toggleKeepScreenOn(context, it) }
-            )
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
+    FitPage(minHeight = 600.dp) {
+        SettingSwitch(
+            title = stringResource(R.string.dark_mode),
+            description = stringResource(R.string.dark_mode_desc),
+            checked = data.isDarkMode,
+            onChange = { viewModel.toggleDarkMode(context, it) }
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        SettingSwitch(
+            title = stringResource(R.string.keep_screen_on),
+            description = stringResource(R.string.keep_screen_on_desc),
+            checked = data.keepScreenOn,
+            onChange = { viewModel.toggleKeepScreenOn(context, it) }
+        )
+        Spacer(modifier = Modifier.height(16.dp))
 
         // Chrono Selection
-        Text(stringResource(R.string.chrono_settings), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        Text(stringResource(R.string.select_chrono), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(modifier = Modifier.height(12.dp))
-
         var chronoExpanded by remember { mutableStateOf(false) }
-        Box(modifier = Modifier.fillMaxWidth()) {
-            OutlinedButton(
-                onClick = { chronoExpanded = true },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(when(data.chronoType) {
-                    com.example.chronomate.model.ChronoType.HT_X3000 -> stringResource(R.string.ht_x3000)
-                    com.example.chronomate.model.ChronoType.HT_50 -> stringResource(R.string.ht_50)
-                })
-                Icon(Icons.Default.ArrowDropDown, contentDescription = null)
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                Text(stringResource(R.string.chrono_settings), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.select_chrono), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            DropdownMenu(expanded = chronoExpanded, onDismissRequest = { chronoExpanded = false }) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.ht_x3000)) },
-                    onClick = { 
-                        viewModel.setChronoType(context, com.example.chronomate.model.ChronoType.HT_X3000)
-                        chronoExpanded = false 
+            Box {
+                OutlinedButton(onClick = { chronoExpanded = true }) {
+                    Text(chronoName(data.chronoType))
+                    Icon(Icons.Default.ArrowDropDown, contentDescription = null)
+                }
+                DropdownMenu(expanded = chronoExpanded, onDismissRequest = { chronoExpanded = false }) {
+                    ChronoType.entries.forEach { type ->
+                        DropdownMenuItem(
+                            text = { Text(chronoName(type)) },
+                            onClick = {
+                                viewModel.setChronoType(context, type)
+                                chronoExpanded = false
+                            }
+                        )
                     }
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.ht_50)) },
-                    onClick = { 
-                        viewModel.setChronoType(context, com.example.chronomate.model.ChronoType.HT_50)
-                        chronoExpanded = false 
-                    }
-                )
+                }
             }
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
         // Calibration Section
         Text(stringResource(R.string.calibration_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         Text(stringResource(R.string.calibration_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
         ) {
-            Column(modifier = Modifier.padding(16.dp)) {
+            Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
                 var expandedMode by remember { mutableStateOf(false) }
                 Text(stringResource(R.string.comp_mode_label), style = MaterialTheme.typography.labelMedium)
-                Box(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                Box(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                     OutlinedButton(
                         onClick = { expandedMode = true },
                         modifier = Modifier.fillMaxWidth()
@@ -154,7 +126,7 @@ fun SettingsScreen(data: ChronoData, viewModel: ChronoViewModel) {
                     )
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
@@ -179,41 +151,89 @@ fun SettingsScreen(data: ChronoData, viewModel: ChronoViewModel) {
                 }
 
                 if (data.calibrationEntries.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Row(modifier = Modifier.fillMaxWidth().clickable { calibrationExpanded = !calibrationExpanded }.padding(vertical = 8.dp), 
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().clickable { showEntries = true }.padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
                         Text(stringResource(R.string.calibration_entries, data.calibrationEntries.size), style = MaterialTheme.typography.titleSmall)
-                        Icon(if (calibrationExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null)
-                    }
-
-                    AnimatedVisibility(visible = calibrationExpanded) {
-                        Column(modifier = Modifier.fillMaxWidth()) {
-                            Row(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(stringResource(R.string.chrono_val_header), modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                                Text(stringResource(R.string.control_val_header), modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                                Spacer(modifier = Modifier.width(48.dp))
-                            }
-                            data.calibrationEntries.asReversed().forEachIndexed { index, entry ->
-                                val realIndex = data.calibrationEntries.size - 1 - index
-                                CalibrationRow(
-                                    entry = entry,
-                                    onUpdateControl = { viewModel.updateCalibrationControlValue(context, realIndex, it) },
-                                    onDelete = { viewModel.removeCalibrationEntry(context, realIndex) }
-                                )
-                            }
-                        }
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
                     }
                 }
             }
         }
-        
-        Spacer(modifier = Modifier.height(32.dp))
+
+        Spacer(modifier = Modifier.height(12.dp))
         val versionName = remember {
             context.packageManager.getPackageInfo(context.packageName, 0).versionName
         }
         Text("Chrono app v$versionName", modifier = Modifier.align(Alignment.CenterHorizontally), style = MaterialTheme.typography.labelSmall)
-        Spacer(modifier = Modifier.height(16.dp))
     }
+
+    if (showEntries && data.calibrationEntries.isNotEmpty()) {
+        CalibrationEntriesDialog(
+            entries = data.calibrationEntries,
+            onUpdateControl = { index, value -> viewModel.updateCalibrationControlValue(context, index, value) },
+            onDelete = { index -> viewModel.removeCalibrationEntry(context, index) },
+            onClose = { showEntries = false }
+        )
+    }
+}
+
+@Composable
+private fun chronoName(type: ChronoType): String = stringResource(
+    when (type) {
+        ChronoType.HT_X3000 -> R.string.ht_x3000
+        ChronoType.HT_50 -> R.string.ht_50
+    }
+)
+
+@Composable
+private fun SettingSwitch(title: String, description: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(
+                description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+/** The list can be long, so it opens in its own window instead of stretching the page. */
+@Composable
+private fun CalibrationEntriesDialog(
+    entries: List<CalibrationEntry>,
+    onUpdateControl: (Int, Float?) -> Unit,
+    onDelete: (Int) -> Unit,
+    onClose: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onClose,
+        confirmButton = { TextButton(onClick = onClose) { Text("OK") } },
+        title = { Text(stringResource(R.string.calibration_entries, entries.size)) },
+        text = {
+            Column {
+                Row(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+                    Text(stringResource(R.string.chrono_val_header), modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.control_val_header), modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.width(48.dp))
+                }
+                LazyColumn(modifier = Modifier.heightIn(max = 320.dp)) {
+                    items(entries.indices.reversed().toList()) { index ->
+                        CalibrationRow(
+                            entry = entries[index],
+                            onUpdateControl = { onUpdateControl(index, it) },
+                            onDelete = { onDelete(index) }
+                        )
+                    }
+                }
+            }
+        }
+    )
 }
 
 @Composable
