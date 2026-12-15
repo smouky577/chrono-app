@@ -19,7 +19,7 @@ Android приложение за Wi‑Fi хронографи **HT-X3006 / HT-5
 
 ## Инсталация
 
-Свали APK-то от **Releases** и го инсталирай на телефона. Ако Android попита, разреши инсталация от този файл.
+Свали APK-то (`Chrono-app-vX.Y.apk`) от [Releases](https://github.com/smouky577/chrono-app/releases/latest) и го инсталирай на телефона. Ако Android попита, разреши инсталация от този файл.
 
 ## Свързване с хронографа
 
@@ -50,7 +50,7 @@ Based on [ChronoMate](https://github.com/Rec0iL/ChronoMate), simplified for fiel
 
 ## Install
 
-Download the APK from **Releases** and install it on the phone. Allow installation from this file if Android asks.
+Download the APK (`Chrono-app-vX.Y.apk`) from [Releases](https://github.com/smouky577/chrono-app/releases/latest) and install it on the phone. Allow installation from this file if Android asks.
 
 ## Connect the chronograph
 

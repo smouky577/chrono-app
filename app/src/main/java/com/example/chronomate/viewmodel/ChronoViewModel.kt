@@ -104,7 +104,7 @@ class ChronoViewModel(context: Context) : ViewModel() {
         val es = if (velocities.isNotEmpty()) max - min else 0f
         val varVal = if (velocities.size > 1) {
             val mean = velocities.average()
-            velocities.sumOf { (it - mean).pow(2.0) }.toFloat() / velocities.size
+            velocities.sumOf { (it - mean).pow(2.0) }.toFloat() / (velocities.size - 1)
         } else 0f
 
         _uiState.update { it.copy(
@@ -343,7 +343,7 @@ class ChronoViewModel(context: Context) : ViewModel() {
             
             val varVal = if (velocities.size > 1) {
                 val mean = velocities.average()
-                velocities.sumOf { (it - mean).pow(2.0) }.toFloat() / velocities.size
+                velocities.sumOf { (it - mean).pow(2.0) }.toFloat() / (velocities.size - 1)
             } else 0f
             val sd = sqrt(varVal)
 
@@ -695,7 +695,7 @@ class ChronoViewModel(context: Context) : ViewModel() {
 
             val varVal = if (velocities.size > 1) {
                 val mean = velocities.average()
-                velocities.sumOf { (it - mean).pow(2.0) }.toFloat() / velocities.size
+                velocities.sumOf { (it - mean).pow(2.0) }.toFloat() / (velocities.size - 1)
             } else 0f
             val sd = sqrt(varVal)
 
@@ -810,7 +810,7 @@ class ChronoViewModel(context: Context) : ViewModel() {
                     val min = velocities.minOrNull() ?: 0f
                     val es = max - min
                     val mean = velocities.average()
-                    val varVal = if (velocities.size > 1) velocities.sumOf { (it - mean).pow(2.0) }.toFloat() / velocities.size else 0f
+                    val varVal = if (velocities.size > 1) velocities.sumOf { (it - mean).pow(2.0) }.toFloat() / (velocities.size - 1) else 0f
                     val sd = sqrt(varVal)
 
                     currentCanvas.drawText("${context.getString(R.string.stat_average)}: %.1f ${context.getString(R.string.unit_ms)}".format(avg), col1, y, bodyPaint)
